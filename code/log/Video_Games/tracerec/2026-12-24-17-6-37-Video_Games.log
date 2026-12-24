@@ -1,8 +1,0 @@
-2026-12-24 17:06:37,198 - root - INFO - Create log file at ./log/Video_Games/tracerec/2026-12-24-17-6-37-Video_Games.log
-2026-12-24 17:06:37,198 - root - INFO - Command line executed: python /home/jinsu/jaeheon/github_workspace/PolarDR/code/polardr.py --dataset Video_Games --baseline tracerec --num_path_u 5 --num_path_i 15 --num_path_u_sample 120 --num_path_i_sample 120 --seed 0 --gpu 0 --project --orth_loss_weight 0.00001
-2026-12-24 17:06:37,198 - root - INFO - Full args parsed:
-2026-12-24 17:06:37,198 - root - INFO - Namespace(adj=True, aggregation_method='lstm', baseline='tracerec', bpr_coefficient=0.001, datapath='./signed-dataset/Video_Games/Video_Games.csv', dataset='Video_Games', early_stop=5, embedding_dim=128, epochs=50, gpu='0', l2i=1.0, l2u=1.0, learning_rate=0.001, len_path=2, method='gat', no_first=False, no_zero=False, num_layer_kf=1, num_path_i=15, num_path_i_sample=120, num_path_u=5, num_path_u_sample=120, online_test=False, orth_loss_weight=1e-05, project=True, reg_factor1=0.01, reg_factor2=0.01, sample_length=None, seed=0, span_num=500, state_change=False, title='none', tolerance=0.001, train_proportion=0.8, walk_type='before', weight_decay=1e-05)
-2026-12-24 17:06:37,198 - root - INFO - Create checkpoint directory ./saved_checkpoints/2026-12-24-17-6-37-Video_Games/
-2026-12-24 17:06:37,198 - root - INFO - Create best model directory ./best_models/2026-12-24-17-6-37-Video_Games/
-
-[Run deliberately stopped after startup; no evaluation results.]
