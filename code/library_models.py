@@ -606,6 +606,7 @@ class PathTransformerEncoder(nn.Module):
     
 
 def residual_orthogonality_loss(pre, pos, neg, eps=1e-8, objective='rpo'):
+    """Compute a polarity loss from POST residuals relative to PRE."""
 
     
     p = pre.detach()
