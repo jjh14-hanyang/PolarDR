@@ -612,7 +612,7 @@ def residual_orthogonality_loss(pre, pos, neg, eps=1e-8, objective='rpo'):
     # Keep PRE fixed when differentiating this loss.
     p = pre.detach()
 
-    # ||p||^2
+    # Stabilize the squared PRE norm used in the projection denominator.
     p_sq = (p * p).sum(dim=-1, keepdim=True) + eps  # [N, 1]
 
     # projection
