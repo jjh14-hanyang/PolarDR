@@ -5,6 +5,7 @@ from library_dgcf import *
 from library_dgel import *
 from library_neufilter import *
 import time
+from neighbor_selection import select_balanced_neighbors
 
 def eval_one_epoch(args, model, optimizer, MSELoss, user_sequence_id, item_sequence_id, feature_sequence,  rating_sequence, sign_sequence,
                    user_timediffs_sequence, user_pos_timediffs_sequence, user_neg_timediffs_sequence, item_timediffs_sequence, timestamp_sequence, user_previous_itemid_sequence, item_previous_userid_sequence,
@@ -95,7 +96,11 @@ def eval_one_epoch(args, model, optimizer, MSELoss, user_sequence_id, item_seque
             (nb, eidx, ts, s)
             for nb, eidx, ts, s in full_adj_list[userid]
             if eidx <= j
-        ][-args.num_path_u_sample:]
+        ]
+        if args.neighbor_selection == 'balanced':
+            raw_user_snap = select_balanced_neighbors(raw_user_snap, args.num_path_u_sample)
+        else:
+            raw_user_snap = raw_user_snap[-args.num_path_u_sample:]
 
         raw_item_snap = [
             (nb, eidx, ts, s)
