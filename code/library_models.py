@@ -605,14 +605,12 @@ class PathTransformerEncoder(nn.Module):
         return final_embeddings
     
 
-def residual_orthogonality_loss(pre, pos, neg, eps=1e-8, objective='rpo'):
-    """Compute a polarity loss from POST residuals relative to PRE."""
+def residual_orthogonality_loss(pre, pos, neg, eps=1e-8):
 
     
-    # Keep PRE fixed when differentiating this loss.
     p = pre.detach()
 
-    # Stabilize the squared PRE norm used in the projection denominator.
+    # ||p||^2
     p_sq = (p * p).sum(dim=-1, keepdim=True) + eps  # [N, 1]
 
     # projection
@@ -623,18 +621,11 @@ def residual_orthogonality_loss(pre, pos, neg, eps=1e-8, objective='rpo'):
     proj_neg = coef_neg * p  # [N, D]
 
  
-    # Remove the PRE-direction component from each POST embedding.
     r_pos = pos - proj_pos
     r_neg = neg - proj_neg
 
     cosine = F.cosine_similarity(r_pos, r_neg, dim=-1, eps=eps,)  # [N]
 
-    # RPO penalizes only positive similarity; the alternative penalizes both signs.
-    if objective == 'rpo':
-        per_node_loss = F.relu(cosine)
-    elif objective == 'squared_cosine':
-        per_node_loss = cosine.square()
-    else:
-        raise ValueError(f'Unknown residual orthogonality objective: {objective}')
+    per_node_loss = F.relu(cosine)
 
     return per_node_loss.mean()
