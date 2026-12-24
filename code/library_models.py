@@ -629,6 +629,7 @@ def residual_orthogonality_loss(pre, pos, neg, eps=1e-8, objective='rpo'):
 
     cosine = F.cosine_similarity(r_pos, r_neg, dim=-1, eps=eps,)  # [N]
 
+    # RPO penalizes only positive similarity; the alternative penalizes both signs.
     if objective == 'rpo':
         per_node_loss = F.relu(cosine)
     elif objective == 'squared_cosine':
