@@ -609,6 +609,7 @@ def residual_orthogonality_loss(pre, pos, neg, eps=1e-8, objective='rpo'):
     """Compute a polarity loss from POST residuals relative to PRE."""
 
     
+    # Keep PRE fixed when differentiating this loss.
     p = pre.detach()
 
     # ||p||^2
