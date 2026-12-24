@@ -85,6 +85,9 @@ parser.add_argument('--orth_loss_weight', type=float, default=0.001, help='Weigh
 
 args = parser.parse_args()
 
+if args.neighbor_selection == 'balanced' and (args.num_path_u_sample <= 0 or args.num_path_i_sample <= 0):
+    parser.error('balanced neighbor selection requires positive user and item sample sizes')
+
 set_random_seed(args.seed)
 
 final_embedding_dim = args.embedding_dim
