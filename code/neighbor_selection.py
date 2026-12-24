@@ -2,7 +2,12 @@
 
 
 def select_balanced_neighbors(history, budget):
-    """Select recent neighbors from each polarity and fill unused slots by recency."""
+    """Select recent signed neighbors within a positive budget.
+
+    Each polarity initially receives floor(budget / 2) slots. Unused slots,
+    including the odd slot, are filled by recency across both polarities.
+    The returned interactions retain their original chronological order.
+    """
     if budget <= 0:
         raise ValueError('Balanced neighbor budget must be positive')
     positive = [i for i, edge in enumerate(history) if edge[3] == 1]
