@@ -75,6 +75,8 @@ parser.add_argument('--reg_factor2', default=0.01, type=float)
 # K sampling
 parser.add_argument('--num_path_u_sample', type=int, default=100, help='number of paths(i.e., alpha1)')
 parser.add_argument('--num_path_i_sample', type=int, default=100, help='number of paths(i.e., alpha2)')
+parser.add_argument('--neighbor_selection', choices=['recent', 'balanced'], default='recent',
+                    help='Signed-history selection strategy (default: recent)')
 
 
 # LOSS weight argument
