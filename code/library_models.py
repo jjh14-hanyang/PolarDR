@@ -605,7 +605,7 @@ class PathTransformerEncoder(nn.Module):
         return final_embeddings
     
 
-def residual_orthogonality_loss(pre, pos, neg, eps=1e-8):
+def residual_orthogonality_loss(pre, pos, neg, eps=1e-8, objective='rpo'):
 
     
     p = pre.detach()
@@ -626,6 +626,11 @@ def residual_orthogonality_loss(pre, pos, neg, eps=1e-8):
 
     cosine = F.cosine_similarity(r_pos, r_neg, dim=-1, eps=eps,)  # [N]
 
-    per_node_loss = F.relu(cosine)
+    if objective == 'rpo':
+        per_node_loss = F.relu(cosine)
+    elif objective == 'squared_cosine':
+        per_node_loss = cosine.square()
+    else:
+        raise ValueError(f'Unknown residual orthogonality objective: {objective}')
 
     return per_node_loss.mean()

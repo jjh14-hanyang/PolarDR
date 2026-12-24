@@ -26,6 +26,18 @@ class ResidualOrthogonalityTests(unittest.TestCase):
         x = torch.zeros(1, 3)
         self.assertTrue(torch.isfinite(residual_orthogonality_loss(x, x, x)).item())
 
+    def test_squared_cosine_penalizes_both_directions(self):
+        pre = torch.tensor([[1.0, 0.0, 0.0]] * 3)
+        pos = torch.tensor([[0.0, 1.0, 0.0]] * 3)
+        neg = torch.tensor([[0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [0.0, -1.0, 0.0]])
+        loss = residual_orthogonality_loss(pre, pos, neg, objective='squared_cosine')
+        torch.testing.assert_close(loss, torch.tensor(2.0 / 3.0))
+
+    def test_unknown_objective_is_rejected(self):
+        x = torch.zeros(1, 3)
+        with self.assertRaisesRegex(ValueError, 'Unknown residual orthogonality objective'):
+            residual_orthogonality_loss(x, x, x, objective='unknown')
+
 
 if __name__ == "__main__":
     unittest.main()
