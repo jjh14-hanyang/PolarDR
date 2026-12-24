@@ -16,6 +16,7 @@ from library_jodie import JODIE
 from library_dgcf import *
 from library_dgel import *
 from library_neufilter import NeuFilter
+from neighbor_selection import select_balanced_neighbors
 
 
 now = datetime.datetime.now()
@@ -75,12 +76,17 @@ parser.add_argument('--reg_factor2', default=0.01, type=float)
 # K sampling
 parser.add_argument('--num_path_u_sample', type=int, default=100, help='number of paths(i.e., alpha1)')
 parser.add_argument('--num_path_i_sample', type=int, default=100, help='number of paths(i.e., alpha2)')
+parser.add_argument('--neighbor_selection', choices=['recent', 'balanced'], default='recent',
+                    help='Signed-history selection strategy (default: recent)')
 
 
 # LOSS weight argument
 parser.add_argument('--orth_loss_weight', type=float, default=0.001, help='Weight coefficient for orthogonality loss',)
 
 args = parser.parse_args()
+
+if args.neighbor_selection == 'balanced' and (args.num_path_u_sample <= 0 or args.num_path_i_sample <= 0):
+    parser.error('balanced neighbor selection requires positive user and item sample sizes')
 
 set_random_seed(args.seed)
 
@@ -374,13 +380,18 @@ for ep in range(args.epochs):
             
 
             
-            if len(user_adj_snap[userid]) > args.num_path_u_sample:
+            # Balanced selection needs older interactions when recent signs are imbalanced.
+            if args.neighbor_selection == 'recent' and len(user_adj_snap[userid]) > args.num_path_u_sample:
                 user_adj_snap[userid] = user_adj_snap[userid][-args.num_path_u_sample:]
-            if len(item_adj_snap[itemid]) > args.num_path_i_sample:
+            if args.neighbor_selection == 'recent' and len(item_adj_snap[itemid]) > args.num_path_i_sample:
                 item_adj_snap[itemid] = item_adj_snap[itemid][-args.num_path_i_sample:]
 
-            user_snap_with_last = [(nb, eidx, ts, s, item_last_ts_global[nb]) for nb, eidx, ts, s in user_adj_snap[userid]]
-            item_snap_with_last = [(nb, eidx, ts, s, user_last_ts_global[nb]) for nb, eidx, ts, s in item_adj_snap[itemid]]
+            user_history = (select_balanced_neighbors(user_adj_snap[userid], args.num_path_u_sample)
+                            if args.neighbor_selection == 'balanced' else user_adj_snap[userid])
+            user_snap_with_last = [(nb, eidx, ts, s, item_last_ts_global[nb]) for nb, eidx, ts, s in user_history]
+            item_history = (select_balanced_neighbors(item_adj_snap[itemid], args.num_path_i_sample)
+                            if args.neighbor_selection == 'balanced' else item_adj_snap[itemid])
+            item_snap_with_last = [(nb, eidx, ts, s, user_last_ts_global[nb]) for nb, eidx, ts, s in item_history]
 
             lib.current_tbatches_user_adj[tbatch_to_insert].append(
                 user_snap_with_last
