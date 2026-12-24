@@ -380,6 +380,7 @@ for ep in range(args.epochs):
             
 
             
+            # Balanced selection needs older interactions when recent signs are imbalanced.
             if args.neighbor_selection == 'recent' and len(user_adj_snap[userid]) > args.num_path_u_sample:
                 user_adj_snap[userid] = user_adj_snap[userid][-args.num_path_u_sample:]
             if args.neighbor_selection == 'recent' and len(item_adj_snap[itemid]) > args.num_path_i_sample:
