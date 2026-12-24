@@ -79,8 +79,6 @@ parser.add_argument('--num_path_i_sample', type=int, default=100, help='number o
 
 # LOSS weight argument
 parser.add_argument('--orth_loss_weight', type=float, default=0.001, help='Weight coefficient for orthogonality loss',)
-parser.add_argument('--orth_loss_objective', choices=['rpo', 'squared_cosine'], default='rpo',
-                    help='Residual orthogonality objective (default: rpo)')
 
 args = parser.parse_args()
 
@@ -764,8 +762,8 @@ for ep in range(args.epochs):
                 item_post_neg = item_post_emb[:, args.embedding_dim:]
 
                 # residual polarity orhtloss
-                user_orthloss = residual_orthogonality_loss(pre=user_pre_emb, pos=user_post_pos, neg=user_post_neg, objective=args.orth_loss_objective)
-                item_orthloss = residual_orthogonality_loss(pre=item_pre_emb, pos=item_post_pos, neg=item_post_neg, objective=args.orth_loss_objective)
+                user_orthloss = residual_orthogonality_loss(pre=user_pre_emb, pos=user_post_pos, neg=user_post_neg,)
+                item_orthloss = residual_orthogonality_loss(pre=item_pre_emb, pos=item_post_pos, neg=item_post_neg,)\
 
                 orthloss += 1 * (user_orthloss + item_orthloss)
 
