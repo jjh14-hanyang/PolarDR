@@ -16,6 +16,7 @@ from library_jodie import JODIE
 from library_dgcf import *
 from library_dgel import *
 from library_neufilter import NeuFilter
+from neighbor_selection import select_balanced_neighbors
 
 
 now = datetime.datetime.now()
@@ -376,12 +377,14 @@ for ep in range(args.epochs):
             
 
             
-            if len(user_adj_snap[userid]) > args.num_path_u_sample:
+            if args.neighbor_selection == 'recent' and len(user_adj_snap[userid]) > args.num_path_u_sample:
                 user_adj_snap[userid] = user_adj_snap[userid][-args.num_path_u_sample:]
             if len(item_adj_snap[itemid]) > args.num_path_i_sample:
                 item_adj_snap[itemid] = item_adj_snap[itemid][-args.num_path_i_sample:]
 
-            user_snap_with_last = [(nb, eidx, ts, s, item_last_ts_global[nb]) for nb, eidx, ts, s in user_adj_snap[userid]]
+            user_history = (select_balanced_neighbors(user_adj_snap[userid], args.num_path_u_sample)
+                            if args.neighbor_selection == 'balanced' else user_adj_snap[userid])
+            user_snap_with_last = [(nb, eidx, ts, s, item_last_ts_global[nb]) for nb, eidx, ts, s in user_history]
             item_snap_with_last = [(nb, eidx, ts, s, user_last_ts_global[nb]) for nb, eidx, ts, s in item_adj_snap[itemid]]
 
             lib.current_tbatches_user_adj[tbatch_to_insert].append(
