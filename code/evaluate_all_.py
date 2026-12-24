@@ -97,7 +97,7 @@ def eval_one_epoch(args, model, optimizer, MSELoss, user_sequence_id, item_seque
             for nb, eidx, ts, s in full_adj_list[userid]
             if eidx <= j
         ]
-        if args.neighbor_selection == 'balanced':
+        if getattr(args, 'neighbor_selection', 'recent') == 'balanced':
             raw_user_snap = select_balanced_neighbors(raw_user_snap, args.num_path_u_sample)
         else:
             raw_user_snap = raw_user_snap[-args.num_path_u_sample:]
@@ -107,7 +107,7 @@ def eval_one_epoch(args, model, optimizer, MSELoss, user_sequence_id, item_seque
             for nb, eidx, ts, s in full_adj_list[itemid + num_users]
             if eidx <= j
         ]
-        if args.neighbor_selection == 'balanced':
+        if getattr(args, 'neighbor_selection', 'recent') == 'balanced':
             raw_item_snap = select_balanced_neighbors(raw_item_snap, args.num_path_i_sample)
         else:
             raw_item_snap = raw_item_snap[-args.num_path_i_sample:]
